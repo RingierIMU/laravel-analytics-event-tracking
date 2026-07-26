@@ -3,7 +3,7 @@
 namespace ProtoneMedia\AnalyticsEventTracking\Analytics;
 
 use GuzzleHttp\Promise\Utils;
-use ReflectionClass;
+use ReflectionProperty;
 use TheIconic\Tracking\GoogleAnalytics\Network\HttpClient;
 
 class PromisesV2CompatibleHttpClient extends HttpClient
@@ -15,14 +15,18 @@ class PromisesV2CompatibleHttpClient extends HttpClient
      * This override keeps the same semantics via Utils::unwrap(), available
      * in guzzlehttp/promises 1.5+ and 2.x.
      *
-     * The parent's $promises property is private static, so it is read via
-     * reflection. It is only populated for async requests; requests sent by
-     * this package are synchronous, so it is normally empty.
+     * The parent's $promises property is private static, so it is accessed
+     * via reflection. It is only populated for async requests; requests sent
+     * by this package are synchronous, so it is normally empty. The property
+     * is cleared before unwrapping so promises are only settled once and a
+     * rejected promise cannot re-throw from later destructors.
      */
     public function __destruct()
     {
-        $promises = (new ReflectionClass(HttpClient::class))
-            ->getStaticProperties()['promises'] ?? [];
+        $property = new ReflectionProperty(HttpClient::class, 'promises');
+
+        $promises = $property->getValue() ?? [];
+        $property->setValue(null, []);
 
         Utils::unwrap($promises);
     }

@@ -2,6 +2,7 @@
 
 namespace ProtoneMedia\AnalyticsEventTracking\Tests\Analytics;
 
+use GuzzleHttp\Promise\FulfilledPromise;
 use ProtoneMedia\AnalyticsEventTracking\Analytics\PromisesV2CompatibleHttpClient;
 use ProtoneMedia\AnalyticsEventTracking\Tests\TestCase;
 use TheIconic\Tracking\GoogleAnalytics\Network\HttpClient;
@@ -9,13 +10,25 @@ use TheIconic\Tracking\GoogleAnalytics\Network\HttpClient;
 class PromisesV2CompatibleHttpClientTest extends TestCase
 {
     /** @test */
-    public function it_can_be_destructed_without_error_under_guzzle_promises_2()
+    public function it_can_be_destructed_without_error()
     {
         $client = new PromisesV2CompatibleHttpClient();
 
         unset($client);
 
         $this->assertTrue(true);
+    }
+
+    /** @test */
+    public function it_unwraps_and_clears_pending_promises_on_destruct()
+    {
+        $property = new \ReflectionProperty(HttpClient::class, 'promises');
+        $property->setValue(null, [new FulfilledPromise('ok')]);
+
+        $client = new PromisesV2CompatibleHttpClient();
+        unset($client);
+
+        $this->assertSame([], $property->getValue());
     }
 
     /** @test */
