@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use ProtoneMedia\AnalyticsEventTracking\Analytics\BroadcastEvent;
 use ProtoneMedia\AnalyticsEventTracking\Analytics\EventBroadcaster;
+use ProtoneMedia\AnalyticsEventTracking\Analytics\PromisesV2CompatibleHttpClient;
 use ProtoneMedia\AnalyticsEventTracking\Http\ClientIdRepository;
 use ProtoneMedia\AnalyticsEventTracking\Http\ClientIdSession;
 use ProtoneMedia\AnalyticsEventTracking\Http\StoreClientIdInSession;
@@ -77,6 +78,8 @@ class ServiceProvider extends BaseServiceProvider
     {
         $this->app->bind(Analytics::class, function () {
             return tap(new Analytics(config('analytics-event-tracking.use_ssl'), !config('analytics-event-tracking.is_enabled', true)), function (Analytics $analytics) {
+                $analytics->setHttpClient(new PromisesV2CompatibleHttpClient());
+
                 $analytics->setProtocolVersion(1)->setTrackingId(
                     config('analytics-event-tracking.tracking_id')
                 );
