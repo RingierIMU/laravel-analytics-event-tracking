@@ -2,11 +2,25 @@
 
 namespace ProtoneMedia\AnalyticsEventTracking\Tests;
 
+use ProtoneMedia\AnalyticsEventTracking\Analytics\PromisesV2CompatibleHttpClient;
 use ProtoneMedia\AnalyticsEventTracking\ServiceProvider;
 use TheIconic\Tracking\GoogleAnalytics\Analytics;
 
 class ServiceProviderTest extends TestCase
 {
+    /** @test */
+    public function it_injects_the_promises_v2_compatible_http_client()
+    {
+        $analytics = app(Analytics::class);
+
+        // Make 'httpClient' protected property accessible
+        $reflection = new \ReflectionClass($analytics);
+        $property   = $reflection->getProperty('httpClient');
+        $property->setAccessible(true);
+
+        $this->assertInstanceOf(PromisesV2CompatibleHttpClient::class, $property->getValue($analytics));
+    }
+
     /** @test */
     public function it_sets_the_tracking_id_from_the_configuration()
     {
